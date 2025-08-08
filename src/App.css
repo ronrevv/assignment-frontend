@@ -31,3 +31,106 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #555;
 }
+
+/* Table styling - with stronger specificity */
+.MuiTable-root {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+.MuiTableContainer-root {
+  width: 100% !important;
+  overflow-x: auto !important;
+  max-width: 100% !important;
+}
+
+.MuiTableCell-root {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  padding: 12px 16px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+  line-height: 1.5 !important;
+  border-bottom: 1px solid rgba(224, 224, 224, 1) !important;
+}
+
+/* Ensure header and cell alignment */
+.MuiTableHead-root .MuiTableCell-root {
+  font-weight: bold !important;
+  background-color: #f5f5f5 !important;
+  border-bottom: 2px solid #ddd !important;
+  height: 56px !important;
+  vertical-align: middle !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 2 !important;
+}
+
+/* Style for action buttons */
+.MuiTableCell-root:last-child {
+  text-align: center !important;
+  width: 150px !important;
+  min-width: 150px !important;
+  padding: 8px 12px !important;
+}
+
+/* Add spacing between action buttons */
+.MuiTableCell-root .MuiIconButton-root {
+  margin: 0 4px !important;
+}
+
+/* Style for input fields in edit mode */
+.MuiTableCell-root .MuiTextField-root {
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.MuiTableCell-root .MuiInputBase-root {
+  height: 36px !important;
+}
+
+/* Ensure consistent row height */
+.MuiTableRow-root {
+  height: 53px !important;
+  width: 100% !important;
+}
+
+/* Fix filter row alignment */
+.MuiTableHead-root .MuiTableRow-root:nth-child(2) .MuiTableCell-root {
+  padding: 8px 16px !important;
+  height: auto !important;
+  background-color: #fafafa !important;
+}
+
+/* Ensure consistent styling for table body cells */
+.MuiTableBody-root .MuiTableCell-root {
+  height: 53px !important;
+}
+
+/* Fix for virtualized list */
+.MuiTableBody-root .react-window-list {
+  overflow: visible !important;
+  width: 100% !important;
+}
+
+/* Fix for TableSortLabel alignment */
+.MuiTableSortLabel-root {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Fix for TableRow in virtualized mode */
+.MuiTableBody-root [role="row"] {
+  display: flex !important;
+  width: 100% !important;
+}
+
+/* Fix for TextField in edit mode */
+.MuiTableCell-root .MuiOutlinedInput-root {
+  height: 36px !important;
+  padding: 0 8px !important;
+}

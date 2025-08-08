@@ -278,7 +278,13 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
           <TableCell
             key={column.id}
             align={column.numeric ? 'right' : 'left'}
-            style={{ minWidth: column.minWidth, width: column.width }}
+            style={{ 
+              minWidth: column.minWidth || 100, 
+              width: column.width || 'auto',
+              boxSizing: 'border-box',
+              verticalAlign: 'middle',
+              padding: '12px 16px'
+            }}
           >
             <TableSortLabel
               active={orderBy === column.id}
@@ -289,17 +295,26 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
             </TableSortLabel>
           </TableCell>
         ))}
-        <TableCell style={{ width: 150 }}>Actions</TableCell>
+        <TableCell style={{ width: 150, minWidth: 150, textAlign: 'center', padding: '12px 16px', verticalAlign: 'middle' }}>Actions</TableCell>
       </TableRow>
       {showFilters && (
         <TableRow>
           {columns.map((column) => (
-            <TableCell key={`filter-${column.id}`}>
+            <TableCell 
+              key={`filter-${column.id}`}
+              style={{ 
+                minWidth: column.minWidth || 100, 
+                width: column.width || 'auto',
+                boxSizing: 'border-box',
+                padding: '8px 16px'
+              }}
+            >
               <TextField
                 size="small"
                 placeholder={`Filter ${column.label}`}
                 value={filters[column.id] || ''}
                 onChange={(e) => handleFilterChange(column.id, e.target.value)}
+                fullWidth
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
@@ -320,7 +335,7 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
               />
             </TableCell>
           ))}
-          <TableCell />
+          <TableCell style={{ width: 150, minWidth: 150 }} />
         </TableRow>
       )}
     </TableHead>
@@ -335,19 +350,45 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
     const { isEditing, currentData } = rowState;
     const displayData = isEditing && currentData ? currentData : row;
     
+    // Combine styles for virtualized row
+    const rowStyle = virtualScroll ? {
+      ...style,
+      width: '100%',
+      display: 'flex',
+      alignItems: 'center',
+      boxSizing: 'border-box' as 'border-box',
+      height: `${rowHeight}px`
+    } : { width: '100%' };
+    
     return (
-      <TableRow hover tabIndex={-1} key={row.id} style={style}>
+      <TableRow hover tabIndex={-1} key={row.id} style={rowStyle}>
         {columns.map((column) => {
           const value = displayData[column.id];
+          const cellWidth = column.width || (column.minWidth ? `${column.minWidth}px` : 'auto');
           
           return (
-            <TableCell key={column.id} align={column.numeric ? 'right' : 'left'}>
+            <TableCell 
+              key={column.id} 
+              align={column.numeric ? 'right' : 'left'}
+              style={{ 
+                minWidth: column.minWidth || 100, 
+                width: cellWidth,
+                boxSizing: 'border-box',
+                verticalAlign: 'middle',
+                padding: '12px 16px',
+                flex: column.width ? 'none' : '1 0 auto',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: column.numeric ? 'flex-end' : 'flex-start'
+              }}
+            >
               {isEditing ? (
                 <TextField
                   fullWidth
                   size="small"
                   value={value}
                   type={column.numeric ? 'number' : 'text'}
+                  sx={{ margin: 0 }}
                   onChange={(e) => handleCellChange(
                     row.id, 
                     column.id, 
@@ -355,37 +396,51 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
                   )}
                 />
               ) : (
-                value
+                <div style={{ width: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {value}
+                </div>
               )}
             </TableCell>
           );
         })}
-        <TableCell>
-          {isEditing ? (
-            <>
-              <Tooltip title="Save">
-                <IconButton size="small" onClick={() => saveRow(row.id)}>
+        <TableCell 
+          style={{ 
+            textAlign: 'center', 
+            width: 150, 
+            minWidth: 150,
+            flex: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          <Box sx={{ display: 'flex', justifyContent: 'center', gap: '8px', height: '100%', alignItems: 'center', width: '100%' }}>
+            {isEditing ? (
+              <>
+                <Tooltip title="Save">
+                  <IconButton size="small" onClick={() => saveRow(row.id)}>
+                    <SaveIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Cancel">
+                  <IconButton size="small" onClick={() => cancelEditing(row.id)}>
+                    <CancelIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Undo Changes">
+                  <IconButton size="small" onClick={() => undoChanges(row.id)}>
+                    <UndoIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </>
+            ) : (
+              <Tooltip title="Edit">
+                <IconButton size="small" onClick={() => startEditing(row)}>
                   <SaveIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
-              <Tooltip title="Cancel">
-                <IconButton size="small" onClick={() => cancelEditing(row.id)}>
-                  <CancelIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Undo Changes">
-                <IconButton size="small" onClick={() => undoChanges(row.id)}>
-                  <UndoIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </>
-          ) : (
-            <Tooltip title="Edit">
-              <IconButton size="small" onClick={() => startEditing(row)}>
-                <SaveIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
+            )}
+          </Box>
         </TableCell>
       </TableRow>
     );
@@ -394,7 +449,10 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
   // Render standard table body (no virtualization)
   const renderStandardTableBody = () => (
     <TableBody>
-      {paginatedData.map((row) => renderRow({ index: paginatedData.indexOf(row), style: {} }))}      
+      {paginatedData.map((row, index) => renderRow({ 
+        index, 
+        style: { height: `${rowHeight}px`, width: '100%' } 
+      }))}      
     </TableBody>
   );
 
@@ -407,6 +465,20 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
           itemCount={paginatedData.length}
           itemSize={rowHeight}
           width="100%"
+          style={{ overflow: 'visible', width: '100%' }}
+          className="react-window-list"
+          innerElementType={React.forwardRef<HTMLDivElement, { style?: React.CSSProperties; children?: React.ReactNode }>(({ style = {}, ...rest }, ref) => (
+            <div 
+              ref={ref} 
+              style={{ 
+                ...style, 
+                width: '100%',
+                display: 'table',
+                tableLayout: 'fixed'
+              }} 
+              {...rest} 
+            />
+          ))}
         >
           {renderRow}
         </List>
@@ -448,8 +520,8 @@ export const EditableDataTable: React.FC<EditableDataTableProps> = ({
           </Tooltip>
         </Toolbar>
         
-        <TableContainer>
-          <Table stickyHeader aria-label="editable table">
+        <TableContainer sx={{ width: '100%', overflowX: 'auto', maxWidth: '100%' }}>
+          <Table stickyHeader aria-label="editable table" sx={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0 }}>
             {renderTableHeader()}
             {virtualScroll ? renderVirtualizedTableBody() : renderStandardTableBody()}
           </Table>
